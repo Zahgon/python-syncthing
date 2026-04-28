@@ -57,12 +57,7 @@ ErrorEvent = namedtuple('ErrorEvent', 'when, message')
 instead of by two-key dictionaries. """
 
 def _syncthing():
-    KEY = os.getenv('SYNCTHING_API_KEY')
-    HOST = os.getenv('SYNCTHING_HOST', '127.0.0.1')
-    PORT = os.getenv('SYNCTHING_PORT', 8384)
-    IS_HTTPS = bool(int(os.getenv('SYNCTHING_HTTPS', '0')))
-    SSL_CERT_FILE = os.getenv('SYNCTHING_CERT_FILE')
-    return Syncthing(KEY, HOST, PORT, 10.0, IS_HTTPS, SSL_CERT_FILE)
+    pass
 
 
 def keys_to_datetime(obj, *keys):
@@ -92,16 +87,7 @@ def keys_to_datetime(obj, *keys):
         >>> keys_to_datetime(a, 'one')['two']
         '2016-06-06T19:41:43.039284'
     """
-    if not keys:
-        return obj
-    for k in keys:
-        if k not in obj:
-            continue
-        v = obj[k]
-        if not isinstance(v, string_types):
-            continue
-        obj[k] = parse_datetime(v)
-    return obj
+    pass
 
 
 def parse_datetime(s, **kwargs):
@@ -116,13 +102,7 @@ def parse_datetime(s, **kwargs):
         Returns:
             :py:class:`~datetime.datetime.DateTime`
     """
-    if not s:
-        return None
-    try:
-        ret = dateutil_parser(s, **kwargs)
-    except (OverflowError, TypeError, ValueError) as e:
-        reraise('datetime parsing error from %s' % s, e)
-    return ret
+    pass
 
 
 class SyncthingError(Exception):
@@ -159,80 +139,15 @@ class BaseAPI(object):
 
     def get(self, endpoint, data=None, headers=None, params=None,
             return_response=False, raw_exceptions=False):
-        endpoint = self.prefix + endpoint
-        return self._request('GET', endpoint, data, headers, params,
-                             return_response, raw_exceptions)
+        pass
 
     def post(self, endpoint, data=None, headers=None, params=None,
              return_response=False, raw_exceptions=False):
-        endpoint = self.prefix + endpoint
-        return self._request('POST', endpoint, data, headers, params,
-                             return_response, raw_exceptions)
+        pass
 
     def _request(self, method, endpoint, data=None, headers=None, params=None,
                     return_response=False, raw_exceptions=False):
-        method = method.upper()
-
-        endpoint = self._base_url.format(endpoint=endpoint)
-
-        if method not in ('GET', 'POST', 'PUT', 'DELETE'):
-            raise SyncthingError(
-                'unsupported http verb requested, %s' % method)
-
-        if data is None:
-            data = {}
-        assert isinstance(data, string_types) or isinstance(data, dict)
-
-        if headers is None:
-            headers = {}
-        assert isinstance(headers, dict)
-
-        headers.update(self._headers)
-
-        try:
-            resp = requests.request(
-                method,
-                endpoint,
-                data=json.dumps(data),
-                params=params,
-                timeout=self.timeout,
-                cert=self.ssl_cert_file,
-                headers=headers
-            )
-
-            if not return_response:
-                resp.raise_for_status()
-
-        except requests.RequestException as e:
-            if raw_exceptions:
-                raise e
-            reraise('http request error', e)
-
-        else:
-            if return_response:
-                return resp
-
-            if resp.status_code != requests.codes.ok:
-                logger.error('%d %s (%s): %s', resp.status_code, resp.reason,
-                                resp.url, resp.text)
-                return resp
-
-            if 'json' in resp.headers.get('Content-Type', 'text/plain')\
-                    .lower():
-                json_data = resp.json()
-
-            else:
-                content = resp.content.decode('utf-8')
-                if content and content[0] == '{' and content[-1] == '}':
-                    json_data = json.loads(content)
-
-                else:
-                    return content
-
-            if isinstance(json_data, dict) and json_data.get('error'):
-                api_err = json_data.get('error')
-                raise SyncthingError(api_err)
-            return json_data
+        pass
 
 
 class System(BaseAPI):
@@ -249,11 +164,7 @@ class System(BaseAPI):
         Returns:
             List[str]
         """
-        params = None
-        if path:
-            assert isinstance(path, string_types)
-            params = {'current': path}
-        return self.get('browse', params=params)
+        pass
 
     def config(self):
         """ Returns the current configuration.
@@ -273,17 +184,14 @@ class System(BaseAPI):
             >>> 'devices' in config
             True
         """
-        return self.get('config')
+        pass
 
     def set_config(self, config, and_restart=False):
         """ Post the full contents of the configuration, in the same format as
         returned by :func:`.config`. The configuration will be saved to disk
         and the ``configInSync`` flag set to ``False``. Restart Syncthing to
         activate."""
-        assert isinstance(config, dict)
-        self.post('config', data=config)
-        if and_restart:
-            self.restart()
+        pass
 
     def config_insync(self):
         """ Returns whether the config is in sync, i.e. whether the running
@@ -292,10 +200,7 @@ class System(BaseAPI):
             Returns:
                 bool
         """
-        status = self.get('config/insync').get('configInSync', False)
-        if status is None:
-            status = False
-        return status
+        pass
 
     def connections(self):
         """ Returns the list of configured devices and some metadata
@@ -314,7 +219,7 @@ class System(BaseAPI):
             >>> isinstance(connections['total'], dict)
             True
         """
-        return self.get('connections')
+        pass
 
     def debug(self):
         """ Returns the set of debug facilities and which of them are
@@ -337,7 +242,7 @@ class System(BaseAPI):
             >>> isinstance(debug['facilities'], dict)
             True
         """
-        return self.get('debug')
+        pass
 
     def disable_debug(self, *on):
         """ Disables debugging for specified facilities.
@@ -348,7 +253,7 @@ class System(BaseAPI):
             Returns:
                 None
         """
-        self.post('debug', params={'disable': ','.join(on)})
+        pass
 
     def enable_debug(self, *on):
         """ Enables debugging for specified facilities.
@@ -359,7 +264,7 @@ class System(BaseAPI):
             Returns:
                 None
         """
-        self.post('debug', params={'enable': ','.join(on)})
+        pass
 
     def discovery(self):
         """ Returns the contents of the local discovery cache.
@@ -367,7 +272,7 @@ class System(BaseAPI):
             Returns:
                 dict
         """
-        return self.get('discovery')
+        pass
 
     def add_discovery(self, device, address):
         """ Add an entry to the discovery cache.
@@ -380,8 +285,7 @@ class System(BaseAPI):
             Returns:
                 None
         """
-        self.post('discovery', params={'device': device,
-                                       'address': address})
+        pass
 
     def clear(self):
         """ Remove all recent errors.
@@ -389,12 +293,12 @@ class System(BaseAPI):
             Returns:
                 None
         """
-        self.post('error/clear')
+        pass
 
 
     def clear_errors(self):
         """ Alias function for :meth:`.clear`. """
-        self.clear()
+        pass
 
     def errors(self):
         """ Returns the list of recent errors.
@@ -402,15 +306,7 @@ class System(BaseAPI):
             Returns:
                 list: of :obj:`.ErrorEvent` tuples.
         """
-        ret_errs = list()
-        errors = self.get('error').get('errors', None) or list()
-        assert isinstance(errors, list)
-        for err in errors:
-            when = parse_datetime(err.get('when', None))
-            msg = err.get('message', '')
-            e = ErrorEvent(when, msg)
-            ret_errs.append(e)
-        return ret_errs
+        pass
 
     def show_error(self, message):
         """ Send an error message to the active client. The new error will be
@@ -431,8 +327,7 @@ class System(BaseAPI):
             >>> s.system.errors()
             []
         """
-        assert isinstance(message, string_types)
-        self.post('error', data=message)
+        pass
 
     def log(self):
         """ Returns the list of recent log entries.
@@ -440,7 +335,7 @@ class System(BaseAPI):
             Returns:
                 dict
         """
-        return self.get('log')
+        pass
 
     def pause(self, device):
         """ Pause the given device.
@@ -451,13 +346,7 @@ class System(BaseAPI):
             Returns:
                 dict: with keys ``success`` and ``error``.
         """
-        resp = self.post('pause', params={'device': device},
-                         return_response=True)
-        error = resp.text
-        if not error:
-            error = None
-        return {'success': resp.status_code == requests.codes.ok,
-                'error': error}
+        pass
 
     def ping(self, with_method='GET'):
         """ Pings the Syncthing server.
@@ -469,10 +358,7 @@ class System(BaseAPI):
             Returns:
                 dict
         """
-        assert with_method in ('GET', 'POST')
-        if with_method == 'GET':
-            return self.get('ping')
-        return self.post('ping')
+        pass
 
     def reset(self):
         """ Erase the current index database and restart Syncthing.
@@ -480,8 +366,7 @@ class System(BaseAPI):
             Returns:
                 None
         """
-        warnings.warn('This is a destructive action that cannot be undone.')
-        self.post('reset', data={})
+        pass
 
     def reset_folder(self, folder):
         """ Erase the database index from a given folder and restart Syncthing.
@@ -492,8 +377,7 @@ class System(BaseAPI):
             Returns:
                 None
         """
-        warnings.warn('This is a destructive action that cannot be undone.')
-        self.post('reset', data={}, params={'folder': folder})
+        pass
 
     def restart(self):
         """ Immediately restart Syncthing.
@@ -501,7 +385,7 @@ class System(BaseAPI):
             Returns:
                 None
         """
-        self.post('restart', data={})
+        pass
 
     def resume(self, device):
         """ Resume the given device.
@@ -512,13 +396,7 @@ class System(BaseAPI):
             Returns:
                 dict: with keys ``success`` and ``error``.
         """
-        resp = self.post('resume', params={'device': device},
-                         return_response=True)
-        error = resp.text
-        if not error:
-            error = None
-        return {'success': resp.status_code == requests.codes.ok,
-                'error': error}
+        pass
 
     def shutdown(self):
         """ Causes Syncthing to exit and not restart.
@@ -526,7 +404,7 @@ class System(BaseAPI):
             Returns:
                 None
         """
-        self.post('shutdown', data={})
+        pass
 
     def status(self):
         """ Returns information about current system status and resource usage.
@@ -534,9 +412,7 @@ class System(BaseAPI):
             Returns:
                 dict
         """
-        resp = self.get('status')
-        resp = keys_to_datetime(resp, 'startTime')
-        return resp
+        pass
 
     def upgrade(self):
         """ Checks for a possible upgrade and returns an object describing
@@ -545,7 +421,7 @@ class System(BaseAPI):
             Returns:
                 dict
         """
-        return self.get('upgrade')
+        pass
 
     def can_upgrade(self):
         """ Returns when there's a newer version than the instance running.
@@ -553,7 +429,7 @@ class System(BaseAPI):
             Returns:
                 bool
         """
-        return (self.upgrade() or {}).get('newer', False)
+        pass
 
     def do_upgrade(self):
         """ Perform an upgrade to the newest released version and restart.
@@ -562,7 +438,7 @@ class System(BaseAPI):
             Returns:
                 None
         """
-        return self.post('upgrade')
+        pass
 
     def version(self):
         """ Returns the current Syncthing version information.
@@ -570,7 +446,7 @@ class System(BaseAPI):
             Returns:
                 dict
         """
-        return self.get('version')
+        pass
 
 
 class Database(BaseAPI):
@@ -596,11 +472,7 @@ class Database(BaseAPI):
             Returns:
                 dict
         """
-        assert isinstance(levels, int) or levels is None
-        assert isinstance(prefix, string_types) or prefix is None
-        return self.get('browse', params={'folder': folder,
-                                          'levels': levels,
-                                          'prefix': prefix})
+        pass
 
     def completion(self, device, folder):
         """ Returns the completion percentage (0 to 100) for a given device
@@ -613,10 +485,7 @@ class Database(BaseAPI):
             Returs:
                 int
         """
-        return self.get(
-            'completion',
-            params={'folder': folder, 'device': device}
-        ).get('completion', None)
+        pass
 
     def file(self, folder, file_):
         """ Returns most data available about a given file, including version
@@ -629,8 +498,7 @@ class Database(BaseAPI):
             Returns:
                 dict
         """
-        return self.get('file', params={'folder': folder,
-                                        'file': file_})
+        pass
 
     def ignores(self, folder):
         """ Returns the content of the ``.stignore`` as the ignore field. A
@@ -650,7 +518,7 @@ class Database(BaseAPI):
             Returns:
                 dict
         """
-        return self.get('ignores', params={'folder': folder})
+        pass
 
     def set_ignores(self, folder, *patterns):
         """ Applies ``patterns`` to ``folder``'s ``.stignore`` file.
@@ -662,10 +530,7 @@ class Database(BaseAPI):
             Returns:
                 dict
         """
-        if not patterns:
-            return {}
-        data = {'ignore': list(patterns)}
-        return self.post('ignores', params={'folder': folder}, data=data)
+        pass
 
     def need(self, folder, page=None, perpage=None):
         """ Returns lists of files which are needed by this device in order
@@ -681,11 +546,7 @@ class Database(BaseAPI):
             Returns:
                 dict
         """
-        assert isinstance(page, int) or page is None
-        assert isinstance(perpage, int) or perpage is None
-        return self.get('need', params={'folder': folder,
-                                 'page': page,
-                                 'perpage': perpage})
+        pass
 
     def override(self, folder):
         """ Request override of a send-only folder.
@@ -696,7 +557,7 @@ class Database(BaseAPI):
             Returns:
                 dict
         """
-        self.post('override', params={'folder': folder})
+        pass
 
     def prio(self, folder, file_):
         """ Moves the file to the top of the download queue.
@@ -708,8 +569,7 @@ class Database(BaseAPI):
             Returns:
                 dict
         """
-        self.post('prio', params={'folder': folder,
-                                  'file': file_})
+        pass
 
     def scan(self, folder, sub=None, next_=None):
         """ Request immediate rescan of a folder, or a specific path within a
@@ -726,13 +586,7 @@ class Database(BaseAPI):
             Returns:
                 str
         """
-        if not sub:
-            sub = ''
-        assert isinstance(sub, string_types)
-        assert isinstance(next_, int) or next_ is None
-        return self.post('scan', params={'folder': folder,
-                                         'sub': sub,
-                                         'next': next_})
+        pass
 
     def status(self, folder):
         """ Returns information about the current status of a folder.
@@ -747,7 +601,7 @@ class Database(BaseAPI):
             Returns:
                 dict
         """
-        return self.get('status', params={'folder': folder})
+        pass
 
 
 class Events(BaseAPI):
@@ -792,7 +646,7 @@ class Events(BaseAPI):
             Returns:
                 int
         """
-        return self._count
+        pass
 
     @property
     def last_seen_id(self):
@@ -801,7 +655,7 @@ class Events(BaseAPI):
             Returns:
                 int
         """
-        return self._last_seen_id
+        pass
 
     def disk_events(self):
         """ Blocking generator of disk related events. Each event is
@@ -810,8 +664,7 @@ class Events(BaseAPI):
             Returns:
                 generator[dict]
         """
-        for event in self._events('events/disk', None, self._limit):
-            yield event
+        pass
 
     def stop(self):
         """ Breaks the while-loop while the generator is polling for event
@@ -820,7 +673,7 @@ class Events(BaseAPI):
             Returns:
                   None
         """
-        self.blocking = False
+        pass
 
     def _events(self, using_url, filters=None, limit=None):
         """ A long-polling method that queries Syncthing for events..
@@ -835,48 +688,7 @@ class Events(BaseAPI):
             Returns:
                 generator[dict]
         """
-
-        # coerce
-        if not isinstance(limit, (int, NoneType)):
-            limit = None
-
-        # coerce
-        if filters is None:
-            filters = []
-
-        # format our list into the correct expectation of string with commas
-        if isinstance(filters, string_types):
-            filters = filters.split(',')
-
-        # reset the state if the loop was broken with `stop`
-        if not self.blocking:
-            self.blocking = True
-
-        # block/long-poll for updates to the events api
-        while self.blocking:
-            params = {
-                'since': self._last_seen_id,
-                'limit': limit,
-            }
-
-            if filters:
-                params['events'] = ','.join(map(str, filters))
-
-            try:
-                data = self.get(using_url, params=params, raw_exceptions=True)
-            except (Timeout, TimeoutError) as e:
-                # swallow timeout errors for long polling
-                data = None
-            except Exception as e:
-                reraise('', e)
-
-            if data:
-                for event in data:
-                    # handle potentially multiple events returned in a list
-                    self._count += 1
-                    yield event
-                # update our last_seen_id to move our event counter forward
-                self._last_seen_id = data[-1]['id']
+        pass
 
     def __iter__(self):
         """ Helper interface for :obj:`._events` """
@@ -897,7 +709,7 @@ class Statistics(BaseAPI):
             Returns:
                 dict
         """
-        return self.get('device')
+        pass
 
     def folder(self):
         """ Returns general statistics about folders.
@@ -907,7 +719,7 @@ class Statistics(BaseAPI):
             Returns:
                 dict
         """
-        return self.get('folder')
+        pass
 
 
 class Misc(BaseAPI):
@@ -930,7 +742,7 @@ class Misc(BaseAPI):
         Returns:
             str
         """
-        return self.get('deviceid', params={'id': id_}).get('id')
+        pass
 
     def language(self):
         """ Returns a list of canonicalized localization codes, as picked up
@@ -950,7 +762,7 @@ class Misc(BaseAPI):
             >>> s.misc.get('lang', headers={'Accept-Language': 'en-us'})
             ['en-us']
         """
-        return self.get('lang')
+        pass
 
     def random_string(self, length=32):
         """ Returns a strong random generated string (alphanumeric) of the
@@ -980,10 +792,7 @@ class Misc(BaseAPI):
             >>> all([c in all_letters for c in s.misc.random_string(1024)])
             True
         """
-        return self.get(
-            'random/string',
-            params={'length': length}
-        ).get('random', None)
+        pass
 
     def report(self):
         """ Returns the data sent in the anonymous usage report.
@@ -1000,7 +809,7 @@ class Misc(BaseAPI):
             >>> 'syncthing v' in report['longVersion']
             True
         """
-        return self.get('report')
+        pass
 
 
 class Syncthing(object):
@@ -1052,12 +861,7 @@ class Syncthing(object):
         self.misc = Misc(api_key, **kwargs)
 
     def events(self, last_seen_id=None, filters=None, **kwargs):
-        kw = dict(self.__kwargs)
-        kw.update(kwargs)
-        return Events(api_key=self.__api_key,
-                      last_seen_id=last_seen_id,
-                      filters=filters,
-                      **kw)
+        pass
 
 
 if __name__ == "__main__":
